@@ -553,7 +553,8 @@ func getRencanaKinerjaPokin(idPokin int, jenisPohon string) ([]PelaksanaPokin, e
 		}
 
 		if existingPagu, ok := seen[key][rekin.IdRekin]; ok {
-			seen[key][rekin.IdRekin] = existingPagu + rekin.Pagu
+			// bug pagu
+			seen[key][rekin.IdRekin] = existingPagu
 			for i := range pelaksanaRekins[key].RencanaKinerjas {
 				if pelaksanaRekins[key].RencanaKinerjas[i].IdRekin == rekin.IdRekin {
 					pelaksanaRekins[key].RencanaKinerjas[i].Pagu = seen[key][rekin.IdRekin]
