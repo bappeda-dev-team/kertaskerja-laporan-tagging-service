@@ -403,6 +403,14 @@ func getRencanaKinerjaByIdPokins(req []IdPokinsJenisPohon, tahun int) (map[int][
 			rekin.Pagu = p
 		}
 
+		// renaksi / tahapan
+		pelaksanaanRenaksi, err := getPelaksanaanRenaksi(rekin.IdRekin)
+		if err != nil {
+			log.Printf("[ERROR] Get Renaksi error: %v", err)
+			return nil, fmt.Errorf("getRPelaksanaanRenaksi: %w", err)
+		}
+		rekin.TahapanPelaksanaan = pelaksanaanRenaksi
+
 		// init maps
 		if _, ok := pelaksanaMap[pokinId]; !ok {
 			pelaksanaMap[pokinId] = make(map[string]*PelaksanaPokin)
