@@ -421,7 +421,8 @@ func getRencanaKinerjaByIdPokins(req []IdPokinsJenisPohon, tahun int) (map[int][
 
 		if existing, ok := seen[pokinId][key][rekin.IdRekin]; ok {
 
-			seen[pokinId][key][rekin.IdRekin] = existing + rekin.Pagu
+			// bug pagu
+			seen[pokinId][key][rekin.IdRekin] = existing
 
 			for i := range pelaksanaMap[pokinId][key].RencanaKinerjas {
 				if pelaksanaMap[pokinId][key].RencanaKinerjas[i].IdRekin == rekin.IdRekin {
