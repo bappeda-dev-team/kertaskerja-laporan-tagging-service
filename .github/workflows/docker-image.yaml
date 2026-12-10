@@ -1,0 +1,65 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: bappeda-dev-team/laporan_tagging_service
+  VERSION: ${{ github.sha }}
+  BRANCH: ${{ github.ref_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log into container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the Docker image
+        run: |
+          docker build . \
+            --file Dockerfile \
+            --tag $REGISTRY/$IMAGE_NAME:$VERSION \
+            --tag $REGISTRY/$IMAGE_NAME:$BRANCH
+
+      - name: Publish container image
+        run: |
+          docker push $REGISTRY/$IMAGE_NAME:$VERSION
+          docker push $REGISTRY/$IMAGE_NAME:$BRANCH
+
+  notify:
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notify Discord
+        env:
+          STATUS: ${{ needs.build.result }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ "$STATUS" = "success" ]; then
+            MSG="✅ Image pushed: $REGISTRY/$IMAGE_NAME:$VERSION"
+          else
+            MSG="❌ Build status: $STATUS - $GITHUB_REPOSITORY @ $GITHUB_SHA"
+          fi
+
+          jq -n --arg content "$MSG" '{content: $content}' |
+            curl --fail-with-body \
+              -H "Content-Type: application/json" \
+              -X POST \
+              --data-binary @- \
+              "$DISCORD_WEBHOOK_URL"
