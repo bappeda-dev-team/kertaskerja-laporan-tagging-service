@@ -722,6 +722,8 @@ func laporanHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	tag := namaTaggingStr
 
+	log.Println("ONLY FIND FROM POKIN OPERASIONAL")
+
 	var query string
 
 	switch tag {
@@ -750,6 +752,7 @@ func laporanHandler(w http.ResponseWriter, r *http.Request) {
         JOIN tb_keterangan_tagging_program_unggulan prung ON prung.id_tagging = tag.id
         JOIN datamaster_rb rb ON prung.kode_program_unggulan = rb.id
         WHERE tag.nama_tagging = ?
+	AND pokin.level_pohon = 6
     `
 	default:
 		query = `
@@ -776,6 +779,7 @@ func laporanHandler(w http.ResponseWriter, r *http.Request) {
         JOIN tb_keterangan_tagging_program_unggulan prung ON prung.id_tagging = tag.id
         JOIN tb_program_unggulan prog ON prung.kode_program_unggulan = prog.kode_program_unggulan
         WHERE tag.nama_tagging = ?
+	AND pokin.level_pohon = 6
     `
 	}
 
